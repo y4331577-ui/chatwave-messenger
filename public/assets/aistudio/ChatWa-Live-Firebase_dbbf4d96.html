@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="ur"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatWa - Live Firebase Chat</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}body{display:flex;height:100vh;background:#111b21}
+.side{width:340px;background:#fff;display:flex;flex-direction:column}.top{background:#f0f2f5;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;font-weight:700}
+.chat{padding:12px;border-bottom:1px solid #eee;cursor:pointer;display:flex;gap:10px}.chat.active{background:#f0f2f5}
+.main{flex:1;display:flex;flex-direction:column;background:#efeae2}.head{background:#f0f2f5;padding:10px 14px;display:flex;justify-content:space-between}
+.msgs{flex:1;padding:18px;overflow:auto;display:flex;flex-direction:column;gap:8px}.b{max-width:70%;padding:8px 10px;border-radius:8px;font-size:14px;background:#fff}.me{align-self:flex-end;background:#d9fdd3}
+.inp{display:flex;gap:8px;padding:10px;background:#f0f2f5}.inp input{flex:1;padding:12px;border-radius:20px;border:0;outline:none}.btn{border:0;background:#00a884;color:#fff;padding:10px 16px;border-radius:20px;cursor:pointer}
+input,select{padding:10px;border-radius:10px;border:1px solid #ddd;width:100%;margin:6px 0}
+.box{background:#fff;padding:16px;border-radius:14px;margin:12px}
+@media(max-width:700px){.side{width:100%}.main{display:none}.main.open{display:flex;position:fixed;inset:0;background:#efeae2}}
+</style></head><body>
+<div class="side">
+<div class="top"><b>💬 ChatWa - LIVE</b><select id="lang" onchange="setLang(this.value)"><option value="ur">Urdu</option><option value="en">English</option></select></div>
+<div class="box" id="loginBox">
+<b id="loginTitle">Apni Keys Yahan Lagao</b>
+<p style="font-size:13px;color:#666">Firebase > Project Settings se copy ki hui Keys yahan paste karo. Ek dafa lagao, hamesha chalegi.</p>
+<input id="apiKey" placeholder="apiKey - AIza...">
+<input id="authDomain" placeholder="authDomain - chatwa-5da38.firebaseapp.com">
+<input id="projectId" placeholder="projectId - chatwa-5da38">
+<input id="appId" placeholder="appId - 1:....">
+<button class="btn" style="width:100%" onclick="connect()">🔗 Connect to Firebase - Live Chat Shuru Karo</button>
+<button class="btn" style="width:100%;background:#111b21;margin-top:6px" onclick="googleLogin()">Login with Google</button>
+<p id="status" style="font-size:13px;color:#25D366;margin-top:8px"></p>
+</div>
+<div style="padding:10px"><input id="search" placeholder="Username se dhoondo - @ali"></div>
+<div onclick="openChat('general')" class="chat active"><div class="av">G</div><div><b>🌍 General Group - LIVE</b><br><small id="lastMsg">Sab ka message yahan aayega</small></div></div>
+<div onclick="openChat('private')" class="chat"><div class="av" style="background:#7c5cff">P</div><div><b>Private Chat</b><br><small>1-to-1 live chat</small></div></div>
+<div class="box"><b>⚙️ Settings</b><br><button class="btn" onclick="toggleDark()">🌙 Dark Mode</button> <button class="btn" onclick="alert('Admin: Users / Broadcast / Block - Firebase me Users collection se control hoga')">🛡️ Admin Panel</button></div>
+</div>
+<div class="main" id="main">
+<div class="head"><div><b id="roomName">🌍 General Group - LIVE</b><br><small style="color:#25D366" id="online">● live - Firebase connected hone par green hoga</small></div><div>📞 🎥</div></div>
+<div class="msgs" id="msgs"><div class="b">Assalam o Alaikum! ChatWa Live me welcome! Apni Keys lagao aur message bhejo, dusre mobile par foran jayega.</div></div>
+<div style="padding:8px;display:flex;gap:6px;background:#fff"><button class="btn" onclick="sendFile('📷 Photo')">📷 Photo</button><button class="btn" onclick="sendFile('🎥 Video')">🎥 Video</button><button class="btn" onclick="startVoice()">🎤 Voice</button></div>
+<div class="inp"><input id="msgInput" placeholder="Message likho..."><button class="btn" onclick="sendMsg()">➤ Bhejo</button></div>
+</div>
+<script>
+let db=null, auth=null, room='general', myName=localStorage.getItem('chatwa_name')||'Yousaf';
+function connect(){
+  const cfg={apiKey:document.getElementById('apiKey').value.trim(),authDomain:document.getElementById('authDomain').value.trim(),projectId:document.getElementById('projectId').value.trim(),appId:document.getElementById('appId').value.trim()};
+  if(!cfg.apiKey||!cfg.projectId){alert('Pehle 4on Keys bharo!');return;}
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(cfg); else firebase.app();
+    db=firebase.firestore(); auth=firebase.auth();
+    localStorage.setItem('chatwa_cfg',JSON.stringify(cfg));
+    document.getElementById('status').innerText='✅ Connected! Ab message bhejo - LIVE hai.';
+    document.getElementById('online').innerText='● live - connected';
+    listen();
+  }catch(e){alert('Error: '+e.message)}
+}
+function listen(){
+  db.collection('messages').where('room','==',room).orderBy('time').onSnapshot(s=>{
+    let box=document.getElementById('msgs'); box.innerHTML='';
+    s.forEach(d=>{let m=d.data(); let div=document.createElement('div'); div.className='b'+(m.sender===myName?' me':''); div.innerHTML='<b>'+m.sender+':</b> '+m.text; box.appendChild(div);});
+    box.scrollTop=box.scrollHeight;
+    if(s.docs.length) document.getElementById('lastMsg').innerText=s.docs[s.docs.length-1].data().text;
+  });
+}
+function sendMsg(){
+  let v=document.getElementById('msgInput').value.trim(); if(!v) return;
+  if(!db){alert('Pehle Keys laga kar Connect dabao!');return;}
+  db.collection('messages').add({room:room,sender:myName,text:v,time:firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById('msgInput').value='';
+}
+function sendFile(t){ if(!db){alert('Pehle Connect karo');return;} db.collection('messages').add({room:room,sender:myName,text:t+' (file demo - Storage se link hoga)',time:firebase.firestore.FieldValue.serverTimestamp()}); }
+function startVoice(){ alert('Voice record - Mic ki permission do, phir record hoga. Is demo me Voice message text ki tarah jayega.'); sendFile('🎤 Voice Message 0:08'); }
+function googleLogin(){ if(!auth){alert('Pehle Connect dabao!');return;} let p=new firebase.auth.GoogleAuthProvider(); auth.signInWithPopup(p).then(r=>{myName=r.user.displayName||myName; localStorage.setItem('chatwa_name',myName); alert('Welcome '+myName+'! Ab tumhara naam messages me aayega.');}).catch(e=>alert(e.message)); }
+function openChat(r){room=r; document.getElementById('roomName').innerText=r==='general'?'🌍 General Group - LIVE':'Private Chat - LIVE'; document.getElementById('main').classList.add('open'); if(db) listen();}
+function toggleDark(){document.body.style.filter=document.body.style.filter?'':'invert(.9)'}
+function setLang(l){ if(l==='en'){document.getElementById('loginTitle').innerText='Paste Your Keys Here'; document.getElementById('msgInput').placeholder='Type a message...';} else {document.getElementById('loginTitle').innerText='Apni Keys Yahan Lagao'; document.getElementById('msgInput').placeholder='Message likho...';}}
+document.getElementById('msgInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
+let saved=localStorage.getItem('chatwa_cfg'); if(saved){let c=JSON.parse(saved); document.getElementById('apiKey').value=c.apiKey||''; document.getElementById('authDomain').value=c.authDomain||''; document.getElementById('projectId').value=c.projectId||''; document.getElementById('appId').value=c.appId||'';}
+</script></body></html>

@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Discoverable non-PII user profile for username search, online presence, and chat headers.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "usernameLower": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarBase64": { "type": "string" },
+        "avatarColorHex": { "type": "string" },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "lastSeenVisible": { "type": "boolean" },
+        "photoVisible": { "type": "boolean" },
+        "discoverable": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "username",
+        "usernameLower",
+        "displayName",
+        "bio",
+        "avatarColorHex",
+        "online",
+        "lastSeen",
+        "lastSeenVisible",
+        "photoVisible",
+        "discoverable",
+        "accountStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "PII-isolated private account settings and blocked users list.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "blockedUids": { "type": "array" },
+        "lastSeenVisible": { "type": "boolean" },
+        "photoVisible": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended", "banned"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "email",
+        "phoneNumber",
+        "themeMode",
+        "notificationsEnabled",
+        "blockedUids",
+        "lastSeenVisible",
+        "photoVisible",
+        "accountStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username reservation mapped to owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request lifecycle between two users.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "fromUsername": { "type": "string" },
+        "fromDisplayName": { "type": "string" },
+        "fromAvatarColor": { "type": "string" },
+        "toUid": { "type": "string" },
+        "toUsername": { "type": "string" },
+        "toDisplayName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "cancelled"] },
+        "participantUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fromUid",
+        "fromUsername",
+        "fromDisplayName",
+        "fromAvatarColor",
+        "toUid",
+        "toUsername",
+        "toDisplayName",
+        "status",
+        "participantUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Friend": {
+      "title": "Friend",
+      "description": "Mutual friendship record created atomically when a friend request is accepted.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "participantUids", "participantNames", "createdAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Direct 1-to-1 or group chat thread header with unread counts and typing indicators.",
+      "type": "object",
+      "properties": {
+        "chatType": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "participantMeta": { "type": "object" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["text", "image", "voice", "video", "file", "system"] },
+        "lastMessageSenderUid": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "typingUids": { "type": "array" },
+        "unreadCounts": { "type": "object" },
+        "groupId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatType",
+        "title",
+        "participantUids",
+        "adminUids",
+        "participantMeta",
+        "lastMessageText",
+        "lastMessageType",
+        "lastMessageSenderUid",
+        "lastMessageAt",
+        "typingUids",
+        "unreadCounts",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message supporting text, voice note, media, file, reply, forward, edit, delete, and receipts.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "messageType": { "type": "string", "enum": ["text", "voice", "image", "video", "file", "system"] },
+        "text": { "type": "string" },
+        "mediaBase64": { "type": "string" },
+        "mediaMimeType": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "voiceDurationMs": { "type": "integer" },
+        "waveform": { "type": "array" },
+        "replyToMessageId": { "type": "string" },
+        "replyToSenderName": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "forwarded": { "type": "boolean" },
+        "edited": { "type": "boolean" },
+        "deletedForEveryone": { "type": "boolean" },
+        "deliveredTo": { "type": "array" },
+        "readBy": { "type": "array" },
+        "reactions": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatId",
+        "senderUid",
+        "senderName",
+        "participantUids",
+        "messageType",
+        "text",
+        "forwarded",
+        "edited",
+        "deletedForEveryone",
+        "deliveredTo",
+        "readBy",
+        "reactions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Group conversation configuration, roles, permissions, and mute state.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "avatarBase64": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "adminUids": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "onlyAdminsCanSend": { "type": "boolean" },
+        "onlyAdminsCanAddMembers": { "type": "boolean" },
+        "mutedByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatId",
+        "name",
+        "description",
+        "ownerUid",
+        "adminUids",
+        "memberUids",
+        "onlyAdminsCanSend",
+        "onlyAdminsCanAddMembers",
+        "mutedByUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification entry for messages, friend requests, and group updates.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "type": { "type": "string", "enum": ["message", "friend_request", "group", "system"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "targetChatId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientUid",
+        "senderUid",
+        "senderName",
+        "type",
+        "title",
+        "body",
+        "read",
+        "createdAt"
+      ]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Abuse or content report submitted by a user for authorized moderation review.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "targetUsername": { "type": "string" },
+        "chatId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "reportedContentPreview": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string" },
+        "reviewedByUid": { "type": "string" },
+        "assignedModeratorUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reporterUid",
+        "targetUid",
+        "targetUsername",
+        "reason",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized super-admin or moderator role record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "moderator"] },
+        "addedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "addedByUid", "createdAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable administrative audit trail entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["user", "report", "moderator", "group"] },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    },
+    "GlobalStats": {
+      "title": "GlobalStats",
+      "description": "Privacy-preserving aggregate message counter for the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "totalMessages": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalMessages", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Discoverable non-PII public user profiles."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "PII-isolated private user settings, phone/email, and blocked UIDs."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase username reservation index."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests between authenticated users."
+    },
+    "/friends/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friend" },
+      "description": "Mutual friendships created atomically with accepted friend requests."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "1-to-1 and group chat headers."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Real-time chat messages with denormalized participantUids."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Group chat settings, permissions, and roles."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User-scoped notifications."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "User-submitted moderation reports."
+    },
+    "/adminUsers/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified super-admin and moderator role documents."
+    },
+    "/adminLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Immutable admin audit log records."
+    },
+    "/stats/{statId}": {
+      "schema": { "$ref": "#/entities/GlobalStats" },
+      "description": "Privacy-preserving aggregate message metrics."
+    }
+  }
+}
