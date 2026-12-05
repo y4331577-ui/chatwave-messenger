@@ -372,21 +372,34 @@ fun FriendsAndGroupsScreen(
                                                 )
                                             }
                                         }
-                                        when {
-                                            isFriend -> {
-                                                OutlinedButton(onClick = { onMessageUser(user) }) {
-                                                    Text("Chat")
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            IconButton(
+                                                onClick = { onMessageUser(user) },
+                                                modifier = Modifier.testTag("discover_message_${user.uid}")
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Message,
+                                                    contentDescription = "Message ${user.displayName}",
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                            when {
+                                                isFriend -> Unit
+                                                isPending -> {
+                                                    Text(
+                                                        "Pending",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.padding(end = 6.dp)
+                                                    )
                                                 }
-                                            }
-                                            isPending -> {
-                                                Text("Pending", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            }
-                                            else -> {
-                                                Button(
-                                                    onClick = { onSendFriendRequest(user) },
-                                                    modifier = Modifier.testTag("add_friend_${user.uid}")
-                                                ) {
-                                                    Text("Add")
+                                                else -> {
+                                                    Button(
+                                                        onClick = { onSendFriendRequest(user) },
+                                                        modifier = Modifier.testTag("add_friend_${user.uid}")
+                                                    ) {
+                                                        Text("Add")
+                                                    }
                                                 }
                                             }
                                         }
