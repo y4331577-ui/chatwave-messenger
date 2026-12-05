@@ -1,0 +1,70 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build ChatWave Messenger Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare debug keystore and Gradle wrapper
+        run: |
+          chmod +x gradlew
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Stage friendly APK filename
+        run: cp app/build/outputs/apk/debug/app-debug.apk ChatWave-Messenger-debug.apk
+
+      - name: Upload APK Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChatWave-Messenger-debug-apk
+          path: ChatWave-Messenger-debug.apk
+          retention-days: 30
+
+      - name: Publish Direct Download Link to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: ChatWave Messenger (Latest Debug APK)
+          body: |
+            Direct-install Android APK for **ChatWave Messenger** (includes Google Sign-In and real-time Cloud Firestore messaging).
+
+            **How to install on your Android phone:**
+            1. Tap **`ChatWave-Messenger-debug.apk`** under Assets below to download.
+            2. Open the downloaded `.apk` file and allow **"Install unknown apps"** when prompted.
+            3. Sign in with Google, pick your `@username`, and share this release link with anyone you want to chat with.
+          files: ChatWave-Messenger-debug.apk
+          make_latest: true

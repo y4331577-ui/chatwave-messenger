@@ -37,6 +37,16 @@
 
 ---
 
+## Direct Mobile APK Download (GitHub Actions + Releases)
+
+This repository includes an automated GitHub Actions workflow (`.github/workflows/android-apk.yml`) that compiles a ready-to-install Debug APK signed with the registered Firebase debug keystore (`debug.keystore.base64`) so Google Sign-In works immediately on every Android phone:
+
+1. In Google AI Studio, click **Push to GitHub** (from the top-right settings/export menu).
+2. GitHub Actions automatically runs **Build & Release Android APK** (you can also trigger it manually under **Actions -> Run workflow**).
+3. Open your GitHub repository on your phone and tap **Releases -> Latest -> `ChatWave-Messenger-debug.apk`** to download the direct APK file and install it on Android. Share that same Releases link with anyone you want to message you.
+
+---
+
 ## Running Locally & Testing
 
 ### 1. Run Firestore Security Rules Unit Tests
